@@ -22,7 +22,7 @@ def authenticate(password):
 def admin_required(func):
     @wraps(func)
     def wrapped(*args, **kwargs):
-        if not session.get('admin'):
+        if not is_admin_session():
             return redirect(url_for('web.login'))
         return func(*args, **kwargs)
     return wrapped
@@ -31,4 +31,4 @@ def admin_required(func):
 # Practical work 5: extension contract
 def is_admin_session():
     """Return bool for the current authenticated administrator session."""
-    raise NotImplementedError("Feature not integrated yet")
+    return session.get('admin') is True
