@@ -1,7 +1,8 @@
 import re
 import secrets
 
-from .catalog import list_services
+from .catalog import service_exists
+from .core import valid_lookup_code
 from .storage import connection
 
 STATUSES = ('Новая', 'В работе', 'Выполнена', 'Отменена')
@@ -15,7 +16,7 @@ def create_order(data):
     phone = fields['phone']
     if not re.fullmatch(r'[+0-9() .-]+', phone) or not 7 <= len(re.sub(r'\D', '', phone)) <= 15:
         raise ValueError('Укажите корректный телефон.')
-    if fields['service'] not in list_services():
+    if not service_exists(fields['service']):
         raise ValueError('Выберите услугу из списка.')
     code = secrets.token_urlsafe(18)
     db = connection()
@@ -43,3 +44,14 @@ def update_status(order_id, status):
     cur = db.execute('UPDATE orders SET status=? WHERE id=?', (status, order_id))
     db.commit()
     return cur.rowcount == 1
+
+
+# Practical work 5: extension contract
+def get_public_status(code):
+    """Return public status dict or None for an unknown code."""
+    if not valid_lookup_code(code):
+        return None
+    row = find_order(code)
+    if row is None:
+        return None
+    return {key: row[key] for key in ('service', 'status', 'created_at')}

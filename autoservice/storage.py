@@ -30,3 +30,12 @@ def initialize():
     );
     ''')
     connection().commit()
+
+
+# Practical work 5: extension contract
+def database_health():
+    """Return bool after a lightweight database check."""
+    try:
+        return connection().execute('SELECT 1').fetchone()[0] == 1
+    except sqlite3.Error:
+        return False

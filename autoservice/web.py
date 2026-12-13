@@ -1,9 +1,12 @@
-from flask import Blueprint, abort, flash, redirect, render_template, request, session, url_for
+import sqlite3
+
+from flask import current_app, Blueprint, abort, flash, redirect, render_template, request, session, url_for
 
 from .auth import admin_required, authenticate
 from .catalog import list_services
-from .orders import STATUSES, create_order, find_order, list_orders, update_status
-from .stats import summary
+from .orders import STATUSES, create_order, get_public_status, list_orders, update_status
+from .stats import dashboard_totals, summary
+from .storage import database_health
 
 bp = Blueprint('web', __name__)
 
@@ -24,7 +27,7 @@ def submit():
 
 @bp.get('/confirmation/<code>')
 def confirmation(code):
-    order = find_order(code)
+    order = get_public_status(code)
     if order is None:
         abort(404)
     return render_template('status.html', order=order, code=code, created=True)
@@ -33,7 +36,7 @@ def confirmation(code):
 @bp.route('/status', methods=['GET', 'POST'])
 def status():
     code = request.form.get('code', '').strip() if request.method == 'POST' else ''
-    order = find_order(code) if code else None
+    order = get_public_status(code) if code else None
     return render_template('status.html', code=code, order=order, created=False)
 
 
@@ -75,6 +78,26 @@ def change_status(order_id):
 
 @bp.get('/health')
 def health():
-    from .storage import connection
-    connection().execute('SELECT 1').fetchone()
+    if not database_health():
+        return {'status': 'unavailable'}, 503
     return {'status': 'ok'}
+
+
+# Practical work 5: extension contract
+def diagnostics_payload():
+    """Return a diagnostic dict without private customer data."""
+    healthy = database_health()
+    return {'database': healthy,
+            'totals': dashboard_totals() if healthy else None,
+            'version': current_app.config['APP_VERSION']}
+
+
+@bp.get('/admin/diagnostics')
+@admin_required
+def diagnostics():
+    try:
+        payload = diagnostics_payload()
+    except sqlite3.Error:
+        payload = {'database': False, 'totals': None,
+                   'version': current_app.config['APP_VERSION']}
+    return payload, 200 if payload['database'] else 503
