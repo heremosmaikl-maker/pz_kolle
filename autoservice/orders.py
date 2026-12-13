@@ -1,0 +1,45 @@
+import re
+import secrets
+
+from .catalog import list_services
+from .storage import connection
+
+STATUSES = ('Новая', 'В работе', 'Выполнена', 'Отменена')
+
+
+def create_order(data):
+    fields = {k: data.get(k, '').strip() for k in ('customer', 'phone', 'car', 'service', 'description')}
+    limits = {'customer': 100, 'phone': 30, 'car': 120, 'service': 100, 'description': 1000}
+    if any(not value or len(value) > limits[key] for key, value in fields.items()):
+        raise ValueError('Заполните все поля и проверьте длину текста.')
+    phone = fields['phone']
+    if not re.fullmatch(r'[+0-9() .-]+', phone) or not 7 <= len(re.sub(r'\D', '', phone)) <= 15:
+        raise ValueError('Укажите корректный телефон.')
+    if fields['service'] not in list_services():
+        raise ValueError('Выберите услугу из списка.')
+    code = secrets.token_urlsafe(18)
+    db = connection()
+    db.execute('INSERT INTO orders (code, customer, phone, car, service, description) VALUES (?, ?, ?, ?, ?, ?)',
+               (code, fields['customer'], fields['phone'], fields['car'], fields['service'], fields['description']))
+    db.commit()
+    return code
+
+
+def find_order(code):
+    return connection().execute('SELECT service, status, created_at FROM orders WHERE code=?', (code,)).fetchone()
+
+
+def list_orders(query='', status=''):
+    term = '%' + query.strip()[:120] + '%'
+    return connection().execute('''SELECT * FROM orders
+        WHERE (customer LIKE ? OR car LIKE ? OR phone LIKE ?)
+        AND (? = '' OR status = ?) ORDER BY id DESC''', (term, term, term, status, status)).fetchall()
+
+
+def update_status(order_id, status):
+    if status not in STATUSES:
+        raise ValueError('Недопустимый статус.')
+    db = connection()
+    cur = db.execute('UPDATE orders SET status=? WHERE id=?', (status, order_id))
+    db.commit()
+    return cur.rowcount == 1

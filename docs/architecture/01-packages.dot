@@ -1,0 +1,29 @@
+digraph Architecture {
+  graph [bgcolor="white", pad="0.3", nodesep="0.45", ranksep="0.7", fontname="Arial", fontsize=18, labelloc=t, rankdir=TB];
+  node [fontname="Arial", fontsize=12, color="#44546a", style=filled, fillcolor="#f3f6fa", margin="0.15,0.10"];
+  edge [fontname="Arial", fontsize=10, color="#53657a", arrowsize=0.8];
+  label="AutoService — UML package diagram\nInternal Python modules";
+  node [shape=tab];
+  application [label="Application / __init__.py"];
+  web [label="Web / web.py"];
+  core [label="Core / core.py"];
+  auth [label="Auth / auth.py"];
+  catalog [label="Catalog / catalog.py"];
+  orders [label="Orders / orders.py"];
+  stats [label="Stats / stats.py"];
+  storage [label="Storage / storage.py"];
+  application -> auth [style=dashed, arrowhead=vee];
+  application -> core [style=dashed, arrowhead=vee];
+  application -> storage [style=dashed, arrowhead=vee];
+  application -> web [style=dashed, arrowhead=vee];
+  web -> auth [style=dashed, arrowhead=vee];
+  web -> catalog [style=dashed, arrowhead=vee];
+  web -> orders [style=dashed, arrowhead=vee];
+  web -> stats [style=dashed, arrowhead=vee];
+  web -> storage [style=dashed, arrowhead=vee];
+  auth -> storage [style=dashed, arrowhead=vee];
+  orders -> catalog [style=dashed, arrowhead=vee];
+  orders -> storage [style=dashed, arrowhead=vee];
+  stats -> orders [style=dashed, arrowhead=vee];
+  stats -> storage [style=dashed, arrowhead=vee];
+}

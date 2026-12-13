@@ -1,0 +1,13 @@
+Dependency matrix (row depends on column)
+             appl  web   core  auth  cata  orde  stat  stor 
+application  0     1     1     1     0     0     0     1    
+web          0     0     0     1     1     1     1     1    
+core         0     0     0     0     0     0     0     0    
+auth         0     0     0     0     0     0     0     1    
+catalog      0     0     0     0     0     0     0     0    
+orders       0     0     0     0     1     0     0     1    
+stats        0     0     0     0     0     1     0     1    
+storage      0     0     0     0     0     0     0     0    
+1 = direct dependency; 0 = no direct dependency
+Cycle check: PASS
+Dependency-first order: storage -> auth -> core -> catalog -> orders -> stats -> web -> application

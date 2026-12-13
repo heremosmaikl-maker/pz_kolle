@@ -1,0 +1,58 @@
+# Preliminary safety filters; expand in practical work 4.
+.venv/
+venv/
+instance/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.sqlite3
+*.db
+.env
+*.log
+
+# === AutoService practical 4: shared rules ===
+# Virtual environments and dependencies
+.venv/
+venv/
+node_modules/
+# Python bytecode and tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+# Builds and packages
+build/
+dist/
+*.egg-info/
+*.zip
+# Local database, backups and runtime files
+instance/
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+backups/
+logs/
+*.log
+*.tmp
+*.bak
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+# IDE and operating system
+.vscode/
+.idea/
+.vs/
+Thumbs.db
+.DS_Store
+# === End AutoService practical 4 ===
