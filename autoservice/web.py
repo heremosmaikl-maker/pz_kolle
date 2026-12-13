@@ -78,3 +78,9 @@ def health():
     from .storage import connection
     connection().execute('SELECT 1').fetchone()
     return {'status': 'ok'}
+
+
+# Practical work 5: extension contract
+def diagnostics_payload():
+    """Return a diagnostic dict without private customer data."""
+    raise NotImplementedError("Feature not integrated yet")

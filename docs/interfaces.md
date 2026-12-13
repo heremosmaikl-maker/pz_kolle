@@ -57,3 +57,25 @@
 Операции: `connection(); initialize(); close(_error=None)`.
 
 Данные и ошибки: sqlite3.Connection; схема orders/admin; ошибки SQLite передаются вызывающему коду.
+
+## Расширение интерфейсов — практическая работа №5
+
+Существующие контракты сохраняются. Следующие операции — планируемое расширение
+версии 1.0.0. На этапе подготовки они представлены заглушками, которые не
+вызываются действующими маршрутами. До реализации вызов заглушки вызывает
+`NotImplementedError`. Реализация и тесты добавляются в feature-ветках.
+Роли У1–У4 являются условными до подтверждения состава команды.
+
+| Модуль | Операция | Данные и результат после реализации | Ошибки и ограничения |
+|---|---|---|---|
+| Storage | `database_health()` | bool; проверка SELECT 1 | False при sqlite3.Error; контекст Flask обязателен |
+| Stats | `dashboard_totals()` | dict: total, active, completed, cancelled — целые числа | Ошибки БД передаются вызывающему коду |
+| Core | `valid_lookup_code(code)` | bool; строка из 24 символов A–Z, a–z, 0–9, _ и - | False при неправильном типе или формате |
+| Auth | `is_admin_session()` | bool; признак администратора в сессии | Контекст запроса Flask обязателен |
+| Catalog | `service_exists(name)` | bool; точное название услуги | False при неверном типе или отсутствии |
+| Orders | `get_public_status(code)` | dict с service, status, created_at либо None | None для некорректного/неизвестного кода; ошибки БД передаются |
+| Application | `configure_release(app)` | Flask app; устанавливает APP_VERSION по умолчанию | Возвращает None, не меняет заданное значение |
+| Web | `diagnostics_payload()` | dict: database, totals, version | Без персональных данных; ошибки чтения БД обрабатываются на уровне маршрута |
+
+Порядок интеграции: Storage/Stats → Core/Auth → Catalog/Orders → Application/Web.
+Перед слиянием выполняются тесты и просмотр изменений; после слияния — регрессия.

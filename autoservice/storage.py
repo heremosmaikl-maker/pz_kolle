@@ -30,3 +30,9 @@ def initialize():
     );
     ''')
     connection().commit()
+
+
+# Practical work 5: extension contract
+def database_health():
+    """Return bool after a lightweight database check."""
+    raise NotImplementedError("Feature not integrated yet")

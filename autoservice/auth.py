@@ -26,3 +26,9 @@ def admin_required(func):
             return redirect(url_for('web.login'))
         return func(*args, **kwargs)
     return wrapped
+
+
+# Practical work 5: extension contract
+def is_admin_session():
+    """Return bool for the current authenticated administrator session."""
+    raise NotImplementedError("Feature not integrated yet")

@@ -10,3 +10,9 @@ SERVICES = {
 
 def list_services():
     return SERVICES.copy()
+
+
+# Practical work 5: extension contract
+def service_exists(name):
+    """Return bool for an exact catalog service name."""
+    raise NotImplementedError("Feature not integrated yet")

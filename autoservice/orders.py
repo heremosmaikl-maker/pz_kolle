@@ -43,3 +43,9 @@ def update_status(order_id, status):
     cur = db.execute('UPDATE orders SET status=? WHERE id=?', (status, order_id))
     db.commit()
     return cur.rowcount == 1
+
+
+# Practical work 5: extension contract
+def get_public_status(code):
+    """Return public status dict or None for an unknown code."""
+    raise NotImplementedError("Feature not integrated yet")

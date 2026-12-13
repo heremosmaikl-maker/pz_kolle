@@ -35,3 +35,9 @@ def create_app(config=None):
         click.echo('Administrator password saved.')
 
     return app
+
+
+# Practical work 5: extension contract
+def configure_release(app):
+    """Set application version metadata; return None."""
+    raise NotImplementedError("Feature not integrated yet")

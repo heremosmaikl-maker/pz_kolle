@@ -26,3 +26,9 @@ def check_csrf():
         supplied = request.form.get('csrf', '')
         if not expected or not secrets.compare_digest(expected.encode(), supplied.encode()):
             abort(400, 'Invalid CSRF token')
+
+
+# Practical work 5: extension contract
+def valid_lookup_code(code):
+    """Return bool for a 24-character URL-safe order code."""
+    raise NotImplementedError("Feature not integrated yet")
