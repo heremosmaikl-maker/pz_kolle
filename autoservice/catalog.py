@@ -15,4 +15,4 @@ def list_services():
 # Practical work 5: extension contract
 def service_exists(name):
     """Return bool for an exact catalog service name."""
-    raise NotImplementedError("Feature not integrated yet")
+    return isinstance(name, str) and name in SERVICES
