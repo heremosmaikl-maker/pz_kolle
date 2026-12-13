@@ -35,4 +35,7 @@ def initialize():
 # Practical work 5: extension contract
 def database_health():
     """Return bool after a lightweight database check."""
-    raise NotImplementedError("Feature not integrated yet")
+    try:
+        return connection().execute('SELECT 1').fetchone()[0] == 1
+    except sqlite3.Error:
+        return False

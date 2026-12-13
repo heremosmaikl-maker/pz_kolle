@@ -12,4 +12,10 @@ def summary():
 # Practical work 5: extension contract
 def dashboard_totals():
     """Return dict with total, active, completed and cancelled counts."""
-    raise NotImplementedError("Feature not integrated yet")
+    counts = summary()
+    return {
+        'total': sum(counts.values()),
+        'active': counts['Новая'] + counts['В работе'],
+        'completed': counts['Выполнена'],
+        'cancelled': counts['Отменена'],
+    }
