@@ -16,6 +16,7 @@ def create_app(config=None):
                             MAX_CONTENT_LENGTH=64 * 1024)
     if config:
         app.config.update(config)
+    configure_release(app)
     if not app.config.get('SECRET_KEY'):
         app.config['SECRET_KEY'] = core.load_secret(app.instance_path)
     app.teardown_appcontext(storage.close)
@@ -40,4 +41,4 @@ def create_app(config=None):
 # Practical work 5: extension contract
 def configure_release(app):
     """Set application version metadata; return None."""
-    raise NotImplementedError("Feature not integrated yet")
+    app.config.setdefault('APP_VERSION', '1.0.0')
