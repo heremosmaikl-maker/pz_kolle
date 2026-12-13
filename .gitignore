@@ -56,3 +56,4 @@ logs/
 Thumbs.db
 .DS_Store
 # === End AutoService practical 4 ===
+/test.log
