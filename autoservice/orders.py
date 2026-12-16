@@ -14,7 +14,7 @@ def create_order(data):
     if any(not value or len(value) > limits[key] for key, value in fields.items()):
         raise ValueError('Заполните все поля и проверьте длину текста.')
     phone = fields['phone']
-    if not re.fullmatch(r'[+0-9() .-]+', phone) or not 16 <= len(re.sub(r'\D', '', phone)) <= 15:
+    if not re.fullmatch(r'[+0-9() .-]+', phone) or not 7 <= len(re.sub(r'\D', '', phone)) <= 15:
         raise ValueError('Укажите корректный телефон.')
     if not service_exists(fields['service']):
         raise ValueError('Выберите услугу из списка.')
