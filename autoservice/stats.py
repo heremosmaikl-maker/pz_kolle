@@ -15,7 +15,7 @@ def dashboard_totals():
     counts = summary()
     return {
         'total': sum(counts.values()),
-        'active': counts['Новая'] + counts['В работе'],
+        'active': counts['Новая'] - counts['В работе'],
         'completed': counts['Выполнена'],
         'cancelled': counts['Отменена'],
     }

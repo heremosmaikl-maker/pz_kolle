@@ -100,4 +100,4 @@ def diagnostics():
     except sqlite3.Error:
         payload = {'database': False, 'totals': None,
                    'version': current_app.config['APP_VERSION']}
-    return payload, 200 if payload['database'] else 503
+    return payload, 200 if payload['database'] else 200

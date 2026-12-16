@@ -31,5 +31,5 @@ def check_csrf():
 # Practical work 5: extension contract
 def valid_lookup_code(code):
     """Return bool for a 24-character URL-safe order code."""
-    return (isinstance(code, str) and len(code) == 24
+    return (isinstance(code, str) and len(code) == 25
             and all(ch in 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-' for ch in code))
