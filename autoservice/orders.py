@@ -3,7 +3,8 @@ import secrets
 
 from .catalog import service_exists
 from .core import valid_lookup_code
-from .storage import connection
+from .storage import connection, execute_transaction
+from .exceptions import ValidationError
 
 STATUSES = ('Новая', 'В работе', 'Выполнена', 'Отменена')
 
@@ -12,18 +13,30 @@ def create_order(data):
     fields = {k: data.get(k, '').strip() for k in ('customer', 'phone', 'car', 'service', 'description')}
     limits = {'customer': 100, 'phone': 30, 'car': 120, 'service': 100, 'description': 1000}
     if any(not value or len(value) > limits[key] for key, value in fields.items()):
-        raise ValueError('Заполните все поля и проверьте длину текста.')
+        raise ValidationError('Заполните все поля и проверьте длину текста.')
     phone = fields['phone']
     if not re.fullmatch(r'[+0-9() .-]+', phone) or not 7 <= len(re.sub(r'\D', '', phone)) <= 15:
-        raise ValueError('Укажите корректный телефон.')
+        raise ValidationError('Укажите корректный телефон.')
     if not service_exists(fields['service']):
-        raise ValueError('Выберите услугу из списка.')
+        raise ValidationError('Выберите услугу из списка.')
     code = secrets.token_urlsafe(18)
-    db = connection()
-    db.execute('INSERT INTO orders (code, customer, phone, car, service, description) VALUES (?, ?, ?, ?, ?, ?)',
-               (code, fields['customer'], fields['phone'], fields['car'], fields['service'], fields['description']))
-    db.commit()
-    return code
+    def operation(db):
+        db.execute(
+            'INSERT INTO orders '
+            '(code, customer, phone, car, service, description) '
+            'VALUES (?, ?, ?, ?, ?, ?)',
+            (
+                code,
+                fields['customer'],
+                fields['phone'],
+                fields['car'],
+                fields['service'],
+                fields['description'],
+            ),
+        )
+        return code
+
+    return execute_transaction(operation)
 
 
 def find_order(code):
@@ -39,11 +52,16 @@ def list_orders(query='', status=''):
 
 def update_status(order_id, status):
     if status not in STATUSES:
-        raise ValueError('Недопустимый статус.')
-    db = connection()
-    cur = db.execute('UPDATE orders SET status=? WHERE id=?', (status, order_id))
-    db.commit()
-    return cur.rowcount == 1
+        raise ValidationError('Недопустимый статус.')
+
+    def operation(db):
+        cur = db.execute(
+            'UPDATE orders SET status=? WHERE id=?',
+            (status, order_id),
+        )
+        return cur.rowcount == 1
+
+    return execute_transaction(operation)
 
 
 # Practical work 5: extension contract

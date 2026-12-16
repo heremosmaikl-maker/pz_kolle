@@ -6,7 +6,7 @@ from flask import Flask
 from . import core, storage
 from .auth import set_password
 from .web import bp
-
+from .error_handlers import register_error_handlers
 
 def create_app(config=None):
     app = Flask(__name__, instance_relative_config=True)
@@ -23,6 +23,7 @@ def create_app(config=None):
     app.before_request(core.check_csrf)
     app.jinja_env.globals['csrf_token'] = core.csrf_token
     app.register_blueprint(bp)
+    register_error_handlers(app)
     with app.app_context():
         storage.initialize()
 
